@@ -1,0 +1,7 @@
+dist/
+build/
+_build/
+_verify*/
+__pycache__/
+*.pyc
+*.spec

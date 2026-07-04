@@ -1,0 +1,5 @@
+#!/bin/sh
+
+PACKAGE="__PACKAGE__"
+rm -rf "/usr/syno/synoman/webman/3rdparty/$PACKAGE" 2>/dev/null || true
+exit 0

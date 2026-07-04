@@ -1,0 +1,44 @@
+[
+  {
+    "step_title": "__DISPLAY_NAME__ 目标设置",
+    "items": [
+      {
+        "type": "textfield",
+        "subitems": [
+          {
+            "key": "dockerlink_title",
+            "desc": "桌面标题",
+            "defaultValue": "__DISPLAY_NAME__",
+            "validator": {
+              "allowBlank": false
+            }
+          },
+          {
+            "key": "dockerlink_url",
+            "desc": "完整目标 URL，可留空",
+            "defaultValue": "__DEFAULT_URL__",
+            "validator": {
+              "allowBlank": true
+            }
+          },
+          {
+            "key": "dockerlink_port",
+            "desc": "目标端口。完整 URL 留空时使用当前 DSM 主机名加此端口",
+            "defaultValue": "__DEFAULT_PORT__",
+            "validator": {
+              "allowBlank": true
+            }
+          },
+          {
+            "key": "dockerlink_protocol",
+            "desc": "协议：http 或 https",
+            "defaultValue": "__DEFAULT_PROTOCOL__",
+            "validator": {
+              "allowBlank": false
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

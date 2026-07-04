@@ -1,0 +1,12 @@
+{
+  ".url": {
+    "__PACKAGE__": {
+      "type": "url",
+      "allUsers": true,
+      "title": "__DISPLAY_NAME__",
+      "desc": "__DESCRIPTION__",
+      "icon": "images/icon_{0}.png",
+      "url": "/webman/3rdparty/__PACKAGE__/index.html"
+    }
+  }
+}

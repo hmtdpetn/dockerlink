@@ -1,0 +1,6 @@
+window.DOCKER_LINK_CONFIG = {
+  displayTitle: "__DISPLAY_NAME__",
+  targetUrl: "__DEFAULT_URL__",
+  targetPort: "__DEFAULT_PORT__",
+  protocol: "__DEFAULT_PROTOCOL__"
+};

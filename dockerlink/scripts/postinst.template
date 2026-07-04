@@ -1,0 +1,87 @@
+#!/bin/sh
+
+PACKAGE="__PACKAGE__"
+DEFAULT_TITLE="__DISPLAY_NAME__"
+
+resolve_package_dir() {
+  for candidate in \
+    "${SYNOPKG_PKGDEST:-}" \
+    "/var/packages/${SYNOPKG_PKGNAME:-$PACKAGE}/target" \
+    "/var/packages/$PACKAGE/target" \
+    "/volume1/@appstore/$PACKAGE" \
+    /volume*/@appstore/$PACKAGE
+  do
+    if [ -n "$candidate" ] && [ -d "$candidate" ]; then
+      echo "$candidate"
+      return 0
+    fi
+  done
+  echo "/var/packages/$PACKAGE/target"
+}
+
+wizard_var() {
+  key="$1"
+  fallback="$2"
+  for var_name in \
+    "SYNOPKG_PKGVAR_$key" \
+    "SYNOPKG_PKGVAR_$(printf '%s' "$key" | tr '[:lower:]' '[:upper:]')" \
+    "$key" \
+    "$(printf '%s' "$key" | tr '[:lower:]' '[:upper:]')"
+  do
+    eval "value=\${$var_name:-}"
+    if [ -n "$value" ]; then
+      printf '%s\n' "$value"
+      return 0
+    fi
+  done
+  printf '%s\n' "$fallback"
+}
+
+json_escape() {
+  printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g; s/\r//g'
+}
+
+PACKAGE_DIR="$(resolve_package_dir)"
+WEBMAN_DIR="/usr/syno/synoman/webman/3rdparty/$PACKAGE"
+
+DISPLAY_TITLE="$(wizard_var dockerlink_title "$DEFAULT_TITLE")"
+TARGET_URL="$(wizard_var dockerlink_url "__DEFAULT_URL__")"
+TARGET_PORT="$(wizard_var dockerlink_port "__DEFAULT_PORT__")"
+PROTOCOL="$(wizard_var dockerlink_protocol "__DEFAULT_PROTOCOL__")"
+
+TARGET_PORT="$(printf '%s' "$TARGET_PORT" | tr -cd '0-9')"
+case "$PROTOCOL" in
+  https|HTTPS) PROTOCOL="https" ;;
+  *) PROTOCOL="http" ;;
+esac
+
+mkdir -p "$PACKAGE_DIR/app" "$PACKAGE_DIR/var" 2>/dev/null || true
+
+cat > "$PACKAGE_DIR/app/link-config.js" <<EOF
+window.DOCKER_LINK_CONFIG = {
+  displayTitle: "$(json_escape "$DISPLAY_TITLE")",
+  targetUrl: "$(json_escape "$TARGET_URL")",
+  targetPort: "$(json_escape "$TARGET_PORT")",
+  protocol: "$(json_escape "$PROTOCOL")"
+};
+EOF
+
+chmod 644 "$PACKAGE_DIR/app/link-config.js" 2>/dev/null || true
+
+if [ -d "$(dirname "$WEBMAN_DIR")" ] && [ -d "$PACKAGE_DIR/app" ]; then
+  rm -rf "$WEBMAN_DIR"
+  ln -s "$PACKAGE_DIR/app" "$WEBMAN_DIR" 2>/dev/null || true
+fi
+
+{
+  echo "postinst invoked"
+  echo "PACKAGE=$PACKAGE"
+  echo "PACKAGE_DIR=$PACKAGE_DIR"
+  echo "WEBMAN_DIR=$WEBMAN_DIR"
+  echo "DISPLAY_TITLE=$DISPLAY_TITLE"
+  echo "TARGET_URL=$TARGET_URL"
+  echo "TARGET_PORT=$TARGET_PORT"
+  echo "PROTOCOL=$PROTOCOL"
+} > "$PACKAGE_DIR/var/install.log" 2>/dev/null || true
+
+exit 0
